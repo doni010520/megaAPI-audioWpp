@@ -1,0 +1,84 @@
+// n8n Code node — decrypt WhatsApp .enc (sem Merge)
+// Entrada esperada no MESMO item:
+//  - json.mediaKey   (do seu Get_Info / Set)
+//  - json.mimetype   (opcional)
+//  - binary.data     (do HTTP Request → Response=File, Binary Property=data)
+// Saída: binary.audio (.ogg) pronto para o OpenAI Transcribe
+
+const crypto = require('crypto');
+
+// HKDF-SHA256 manual (Extract + Expand)
+function hkdf(mediaKeyB64, infoStr, length) {
+  const ikm  = Buffer.from(mediaKeyB64, 'base64');
+  const salt = Buffer.alloc(32, 0);
+  const prk  = crypto.createHmac('sha256', salt).update(ikm).digest();
+  const info = Buffer.from(infoStr, 'utf8');
+  let t = Buffer.alloc(0), okm = Buffer.alloc(0), c = 1;
+  while (okm.length < length) {
+    t = crypto.createHmac('sha256', prk)
+      .update(Buffer.concat([t, info, Buffer.from([c])]))
+      .digest();
+    okm = Buffer.concat([okm, t]);
+    c++;
+  }
+  return okm.slice(0, length);
+}
+
+function deriveKeys(mediaKeyB64) {
+  const okm = hkdf(mediaKeyB64, 'WhatsApp Audio Keys', 112);
+  return {
+    iv:        okm.slice(0, 16),
+    cipherKey: okm.slice(16, 48),
+    macKey:    okm.slice(48, 80),
+  };
+}
+
+function decrypt(encBuf, iv, key, macKey) {
+  // último 10 bytes = MAC; resto = ciphertext
+  const macFromFile = encBuf.slice(encBuf.length - 10);
+  const ciphertext  = encBuf.slice(0, encBuf.length - 10);
+
+  const mac = crypto.createHmac('sha256', macKey)
+    .update(Buffer.concat([iv, ciphertext]))
+    .digest()
+    .slice(0, 10);
+
+  if (!crypto.timingSafeEqual(mac, macFromFile)) {
+    throw new Error('MAC inválido — mediaKey não confere ou link expirou.');
+  }
+
+  const d = crypto.createDecipheriv('aes-256-cbc', key, iv);
+  return Buffer.concat([d.update(ciphertext), d.final()]);
+}
+
+const out = [];
+
+for (const item of items) {
+  const mediaKeyB64 = item.json?.mediaKey;
+  const bin = item.binary?.data || item.binary?.enc; // usa 'data' (HTTP). 'enc' como fallback.
+
+  if (!mediaKeyB64 || !bin) {
+    throw new Error('Faltam dados neste item: json.mediaKey ou binary.data/enc.');
+  }
+
+  const encBuf = Buffer.from(bin.data, 'base64');
+  const { iv, cipherKey, macKey } = deriveKeys(mediaKeyB64);
+  const audioBuf = decrypt(encBuf, iv, cipherKey, macKey);
+
+  const mime = (item.json?.mimetype && String(item.json.mimetype).startsWith('audio/'))
+    ? item.json.mimetype
+    : 'audio/ogg; codecs=opus';
+
+  out.push({
+    json: item.json,
+    binary: {
+      audio: {
+        data: audioBuf.toString('base64'),
+        mimeType: mime,
+        fileName: 'audio.ogg',
+      },
+    },
+  });
+}
+
+return out;
