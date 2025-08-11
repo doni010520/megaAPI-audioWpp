@@ -1,0 +1,541 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "master_solar",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        -6980,
+        -2260
+      ],
+      "id": "9d07132f-6b04-4f5e-954a-0f5fbf70acbf",
+      "name": "Webhook",
+      "webhookId": "6cf9cc20-fc97-4328-9ea1-f14eb008479a"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "eab2b597-3ea6-4d93-8fef-305086cea64a",
+              "name": "full_name",
+              "value": "={{ $json.body.pushName }}",
+              "type": "string"
+            },
+            {
+              "id": "bad83215-2654-4d19-bc8c-8973064757fe",
+              "name": "first_name",
+              "value": "={{ $json.body.pushName.split(' ').first() }}",
+              "type": "string"
+            },
+            {
+              "id": "dc49ff7f-3617-4ee9-ab12-5ef0ccad3b5e",
+              "name": "telefone",
+              "value": "={{ $json.body.key.remoteJid.split('@').first() }}",
+              "type": "string"
+            },
+            {
+              "id": "80231e5c-5db5-4a35-8bfa-2dbb6e851233",
+              "name": "message",
+              "value": "={{ $json.body.message.conversation }}",
+              "type": "string"
+            },
+            {
+              "id": "caa0e043-67b8-4ed6-93d1-6a2414587ac3",
+              "name": "image_url",
+              "value": "={{ $json.body.message.imageMessage.url }}",
+              "type": "string"
+            },
+            {
+              "id": "543a85ce-abdc-4292-b12e-0d62a36ae376",
+              "name": "audio_url",
+              "value": "={{ $json.body.message.audioMessage.url }}",
+              "type": "string"
+            },
+            {
+              "id": "51968ad0-2fb8-4a0a-b8af-1e3fd6d65486",
+              "name": "pdf_url",
+              "value": "={{ $json.body.message.documentMessage.url }}",
+              "type": "string"
+            },
+            {
+              "id": "42b59d7a-a1cc-45e8-b9c7-ac097d221d91",
+              "name": "timestamp",
+              "value": "={{ $json.body.created_at }}",
+              "type": "string"
+            },
+            {
+              "id": "52da45d4-a14b-4dec-a433-f3bcab5cadf1",
+              "name": "tipo",
+              "value": "={{ $json.body.messageType }}",
+              "type": "string"
+            },
+            {
+              "id": "b88b4009-cac7-452d-9e2c-735543db8e63",
+              "name": "mediaKey",
+              "value": "={{ $json.body.message.audioMessage.mediaKey }}",
+              "type": "string"
+            },
+            {
+              "id": "11953d34-177f-4107-afd8-984c283ce23f",
+              "name": "mimetype",
+              "value": "={{ $json.body.message.audioMessage.mimetype }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -6540,
+        -2260
+      ],
+      "id": "fe86ae9d-d773-454f-a48f-e86ffba03418",
+      "name": "Get_Info"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "a829fe4c-ac3c-4b98-bfef-822659cbf5b2",
+                    "leftValue": "={{ $json.tipo_mensagem }}",
+                    "rightValue": "=Rota_comum",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Rota normal"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0d824ef9-e40d-4a55-9c64-67be4fb665aa",
+                    "leftValue": "={{ $json.tipo_mensagem }}",
+                    "rightValue": "Treino",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Treinamento"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "2ce388ed-b4ea-4e81-a802-52a274485d19",
+                    "leftValue": "={{ $json.tipo_mensagem }}",
+                    "rightValue": "Video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Lista de Videos"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -5700,
+        -2260
+      ],
+      "id": "8371d6f7-c242-4914-83f1-a0c1a8797d69",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "leads_energia_solar",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "telefone",
+              "condition": "eq",
+              "keyValue": "={{ $json.telefone }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        -5400,
+        -2260
+      ],
+      "id": "8af29b0a-58a6-43bc-b272-55a40db6b935",
+      "name": "checar_lead",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "vvHT9WcIfD9jNHjj",
+          "name": "Supabase Master_Solar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "ec5baf65-a268-4b0e-ba92-270d8e36920e",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -5240,
+        -2260
+      ],
+      "id": "be506c67-8e35-448e-bd27-c9d65e9c2a29",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2a1f3d0b-df39-45d7-8671-4ae403d857e1",
+              "leftValue": "={{ $json.telefone }}",
+              "rightValue": "557193061031",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        -6320,
+        -2260
+      ],
+      "id": "3ade0e49-da13-4948-90de-1f52cf365d95",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Código para n8n - Code node\n// Processar todos os itens de input\n\n// Função para analisar a mensagem\nfunction analisarMensagem(message) {\n    // Verificar se a mensagem existe e não é vazia\n    if (!message || typeof message !== 'string') {\n        return 'Rota_comum';\n    }\n    \n    // Remover espaços em branco no início da mensagem\n    const mensagemLimpa = message.trim();\n    \n    // Verificar se começa com VideoIA1212\n    if (mensagemLimpa.startsWith('LimparIA12')) {\n        return 'Video';\n    }\n    \n    // Verificar se começa com TreinoIA1212\n    if (mensagemLimpa.startsWith('TreinoIA12')) {\n        return 'Treino';\n    }\n    \n    // Qualquer outra mensagem\n    return 'Rota_comum';\n}\n\n// Processar cada item do input\nconst outputItems = [];\n\nfor (const item of $input.all()) {\n    // Analisar a mensagem\n    const resultado = analisarMensagem(item.json.message);\n    \n    // Adicionar o resultado aos dados existentes\n    outputItems.push({\n        json: {\n            ...item.json,\n            tipo_mensagem: resultado\n        }\n    });\n}\n\n// Retornar os itens processados\nreturn outputItems;\n\n/*\nExemplo de uso:\n- Input: JSON com campo \"message\"\n- Output: JSON original + campo \"tipo_mensagem\" com valor \"Video\", \"Treino\" ou \"Rota_comum\"\n\nPara testar:\n1. Configure o nó Code no n8n\n2. Conecte um nó com dados JSON contendo o campo \"message\"\n3. O resultado será o JSON original + o campo \"tipo_mensagem\"\n*/"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6020,
+        -2260
+      ],
+      "id": "13145686-5d04-44da-a25b-26e0ed7e7316",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "url": "={{ $('Get_Info').item.json.audio_url }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -4540,
+        -2100
+      ],
+      "id": "ee924333-5468-4f7d-a828-f28f20b8d8f7",
+      "name": "download_audio1",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "1e51185e-09fc-4067-8310-8aa9cbab0ce7",
+              "leftValue": "={{ $json.body.isGroup }}",
+              "rightValue": "incoming",
+              "operator": {
+                "type": "boolean",
+                "operation": "false",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -6760,
+        -2260
+      ],
+      "id": "c220bef8-7479-4bb7-b538-610d3ba4ab4f",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// n8n Code node — decrypt WhatsApp .enc (sem Merge)\n// Entrada esperada no MESMO item:\n//  - json.mediaKey   (do seu Get_Info / Set)\n//  - json.mimetype   (opcional)\n//  - binary.data     (do HTTP Request → Response=File, Binary Property=data)\n// Saída: binary.audio (.ogg) pronto para o OpenAI Transcribe\n\nconst crypto = require('crypto');\n\n// HKDF-SHA256 manual (Extract + Expand)\nfunction hkdf(mediaKeyB64, infoStr, length) {\n  const ikm  = Buffer.from(mediaKeyB64, 'base64');\n  const salt = Buffer.alloc(32, 0);\n  const prk  = crypto.createHmac('sha256', salt).update(ikm).digest();\n  const info = Buffer.from(infoStr, 'utf8');\n  let t = Buffer.alloc(0), okm = Buffer.alloc(0), c = 1;\n  while (okm.length < length) {\n    t = crypto.createHmac('sha256', prk)\n      .update(Buffer.concat([t, info, Buffer.from([c])]))\n      .digest();\n    okm = Buffer.concat([okm, t]);\n    c++;\n  }\n  return okm.slice(0, length);\n}\n\nfunction deriveKeys(mediaKeyB64) {\n  const okm = hkdf(mediaKeyB64, 'WhatsApp Audio Keys', 112);\n  return {\n    iv:        okm.slice(0, 16),\n    cipherKey: okm.slice(16, 48),\n    macKey:    okm.slice(48, 80),\n  };\n}\n\nfunction decrypt(encBuf, iv, key, macKey) {\n  // último 10 bytes = MAC; resto = ciphertext\n  const macFromFile = encBuf.slice(encBuf.length - 10);\n  const ciphertext  = encBuf.slice(0, encBuf.length - 10);\n\n  const mac = crypto.createHmac('sha256', macKey)\n    .update(Buffer.concat([iv, ciphertext]))\n    .digest()\n    .slice(0, 10);\n\n  if (!crypto.timingSafeEqual(mac, macFromFile)) {\n    throw new Error('MAC inválido — mediaKey não confere ou link expirou.');\n  }\n\n  const d = crypto.createDecipheriv('aes-256-cbc', key, iv);\n  return Buffer.concat([d.update(ciphertext), d.final()]);\n}\n\nconst out = [];\n\nfor (const item of items) {\n  const mediaKeyB64 = $('Get_Info').first().json.mediaKey;\n  const bin = item.binary?.data || item.binary?.enc; // usa 'data' (HTTP). 'enc' como fallback.\n\n  if (!mediaKeyB64 || !bin) {\n    throw new Error('Faltam dados neste item: json.mediaKey ou binary.data/enc.');\n  }\n\n  const encBuf = Buffer.from(bin.data, 'base64');\n  const { iv, cipherKey, macKey } = deriveKeys(mediaKeyB64);\n  const audioBuf = decrypt(encBuf, iv, cipherKey, macKey);\n\n  const mime = (item.json?.mimetype && String(item.json.mimetype).startsWith('audio/'))\n    ? item.json.mimetype\n    : 'audio/ogg; codecs=opus';\n\n  out.push({\n    json: item.json,\n    binary: {\n      audio: {\n        data: audioBuf.toString('base64'),\n        mimeType: mime,\n        fileName: 'audio.ogg',\n      },\n    },\n  });\n}\n\nreturn out;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -4340,
+        -2100
+      ],
+      "id": "06cabb2d-a57a-4766-9dbc-bdce2eaf278d",
+      "name": "Code1"
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get_Info": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "checar_lead",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        []
+      ]
+    },
+    "checar_lead": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [],
+        []
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "download_audio1": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Get_Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "Code1": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "pinData": {
+    "Webhook": [
+      {
+        "headers": {
+          "host": "webhook.dev.beniteklab.shop",
+          "user-agent": "axios/1.7.7",
+          "content-length": "1446",
+          "accept": "application/json, text/plain, */*",
+          "accept-encoding": "gzip, compress, deflate, br",
+          "content-type": "application/json",
+          "x-forwarded-for": "5.78.119.53",
+          "x-forwarded-host": "webhook.dev.beniteklab.shop",
+          "x-forwarded-port": "443",
+          "x-forwarded-proto": "https",
+          "x-forwarded-server": "b9f0193453d9",
+          "x-real-ip": "5.78.119.53"
+        },
+        "params": {},
+        "query": {},
+        "body": {
+          "instance_key": "megastart-MEEcSxgl08E",
+          "jid": "557182862898@s.whatsapp.net",
+          "messageType": "audioMessage",
+          "key": {
+            "remoteJid": "557193061031@s.whatsapp.net",
+            "fromMe": false,
+            "id": "3EB0E40986517C8D43DC74"
+          },
+          "messageTimestamp": 1754910171,
+          "pushName": "Adonias Santos",
+          "broadcast": false,
+          "message": {
+            "audioMessage": {
+              "url": "https://mmg.whatsapp.net/v/t62.7117-24/530174643_3196471670528773_4480892968141819459_n.enc?ccb=11-4&oh=01_Q5Aa2QEos1tJX5Zljg3tlIHUN_tUAkBDnbfsPf_gpAslq1GdTw&oe=68C122DD&_nc_sid=5e03e0&mms3=true",
+              "mimetype": "audio/ogg; codecs=opus",
+              "fileSha256": "yozfLAKZ/Ry8VQzMiAZTioGqYOsWnX2LZX2N2sfKdTk=",
+              "fileLength": "12123",
+              "seconds": 7,
+              "ptt": true,
+              "mediaKey": "L4VQEG1LJnfVCAYtA5DDweJuV/tbgH7fNRnafmDuCeQ=",
+              "fileEncSha256": "9079XEeMIiAEnh3RHv1g1/n7WediJ+5PPEFFQ5Wnu1s=",
+              "directPath": "/v/t62.7117-24/530174643_3196471670528773_4480892968141819459_n.enc?ccb=11-4&oh=01_Q5Aa2QEos1tJX5Zljg3tlIHUN_tUAkBDnbfsPf_gpAslq1GdTw&oe=68C122DD&_nc_sid=5e03e0",
+              "mediaKeyTimestamp": "1754910170",
+              "waveform": "AAAAAAAAAAAAAAAAAAAAAAAAMUdIRlJMUFBQV05PWEIhEBgqMDk0MUQ+KBkaQ0hITj4xQUE/MRs/SDlCTkhGSw==",
+              "viewOnce": false
+            },
+            "messageContextInfo": {
+              "deviceListMetadata": {
+                "senderKeyHash": "9BHLL9IOarielA==",
+                "senderTimestamp": "1754326046",
+                "senderAccountType": "E2EE",
+                "receiverAccountType": "E2EE",
+                "recipientKeyHash": "qiQN/VcugxNpag==",
+                "recipientTimestamp": "1754578918"
+              },
+              "deviceListMetadataVersion": 2,
+              "messageSecret": "vegGVHc/KqTTVsCk5cwkHxnm1WUAcpAD1MMzs/uIy0k="
+            }
+          },
+          "isGroup": false
+        },
+        "webhookUrl": "https://webhook.dev.beniteklab.shop/webhook-test/master_solar",
+        "executionMode": "test"
+      }
+    ]
+  },
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1e9b8db4e526b46b18201c0d5058eaa029def7cad8966076a0b9e800d10bd7ce"
+  }
+}
